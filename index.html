@@ -53,6 +53,18 @@
   }
   #overlay button:hover { background: #6a91ff; }
   .hint { color: #9aa0b4; font-size: 13px; }
+  #speedControl {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: #9aa0b4;
+  }
+  #speedControl input[type="range"] {
+    width: 200px;
+    accent-color: #4f7cff;
+  }
+  #speedControl b { color: #e6e6e6; min-width: 32px; text-align: right; }
 </style>
 </head>
 <body>
@@ -62,6 +74,11 @@
     <span>Best: <b id="best">0</b></span>
   </div>
   <canvas id="game" width="480" height="480"></canvas>
+  <div id="speedControl">
+    <label for="speed">Speed</label>
+    <input type="range" id="speed" min="1" max="20" step="1" value="10" />
+    <b id="speedValue">10</b>
+  </div>
   <p class="hint">Arrow keys or WASD to move &middot; Space to pause</p>
 
   <div id="overlay">
@@ -83,7 +100,15 @@
 
   const GRID = 24;
   const CELL = canvas.width / GRID;
-  const TICK_MS = 100;
+  const speedEl = document.getElementById('speed');
+  const speedValueEl = document.getElementById('speedValue');
+  let tickMs = 1000 / parseInt(speedEl.value, 10);
+  speedEl.addEventListener('input', () => {
+    const v = parseInt(speedEl.value, 10);
+    tickMs = 1000 / v;
+    speedValueEl.textContent = v;
+  });
+  speedValueEl.textContent = speedEl.value;
 
   const FOOD_COUNT = 2;
   let snake, dir, nextDir, foods, score, best, alive, paused, lastTick;
@@ -163,7 +188,7 @@
   }
 
   function loop(now) {
-    if (alive && !paused && now - lastTick >= TICK_MS) {
+    if (alive && !paused && now - lastTick >= tickMs) {
       step();
       lastTick = now;
     }
